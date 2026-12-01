@@ -39,5 +39,5 @@ The vector logo was rendered at 30 px per point, smoothed slightly to remove a s
 the logo's shapes overlap, and traced with potrace. The result is the one path in `crown` in
 `scripts/images.mjs`. Trace it again only if Mahlkönig changes the logo.
 
-The README's disclaimer (the app is not made by Mahlkönig) still applies. Whether the crown and the
-photo may stay for publication is part of the terms-of-use decision in `TODO.md`.
+The README's disclaimer (the app is not made by Mahlkönig) still applies. Using the crown and the
+photo was part of the maintainer's terms-of-use decision (`COMPLETED.md`).

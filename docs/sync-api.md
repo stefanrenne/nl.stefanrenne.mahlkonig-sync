@@ -525,4 +525,4 @@ references stay valid.
   §8 gives no guarantee of availability and allows restricting the service at any time. This app
   only reads the user's own data with the user's own account and changes nothing; whether a Homey
   app counts as an "unauthorized third party" under §7 is open. Not legal advice: publishing is
-  the maintainer's decision (TODO.md).
+  the maintainer's decision, taken on 2026-12-01 (COMPLETED.md).

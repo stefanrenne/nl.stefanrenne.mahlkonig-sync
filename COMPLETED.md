@@ -3,6 +3,16 @@
 Finished work with its context, newest first. Check here before re-investigating something that
 sounds familiar.
 
+## Before 1.0.0 (unreleased, 2026-12-01)
+
+- **Terms of use: decided by the maintainer** (docs/sync-api.md, Q14). Read on 2026-10-07: no
+  explicit ban on API access or third-party apps, but §7 allows suspending an account that gives
+  "unauthorized third parties" access, and §4 limits use to private, non-commercial use. The
+  options were publishing with the README's disclaimer (risk on the user's account) or asking
+  Mahlkönig first (sync@mahlkoenig.com). The same decision covered the app icon (Mahlkönig's own
+  crown) and the App Store images (a photo from Mahlkönig's Sync Scale brochure, docs/images.md).
+  The maintainer took the item off the list on 2026-12-01; no request to Mahlkönig is recorded.
+
 ## Before 1.0.0 (unreleased, 2026-10-11)
 
 - **The scale's on/off state is detectable on the local network** (verified from the maintainer's

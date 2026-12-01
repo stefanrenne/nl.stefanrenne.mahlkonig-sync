@@ -8,14 +8,6 @@ Status: `[ ]` open, `[~]` in progress, `[?]` needs a decision or verification.
   ran there on 2026-10-02 – 2026-10-07. Still to see: the flow cards firing ("Grind completed" with
   a purge and an unweighed grind, both "Shot completed" cards), the condition, repair, and the
   device going unavailable without internet and recovering.
-- [?] **Terms of use: decide before publishing** (`docs/sync-api.md`, Q14). Read on 2026-10-07:
-  no explicit ban on API access or third-party apps, but §7 allows suspending an account that
-  gives "unauthorized third parties" access, and §4 limits use to private, non-commercial use.
-  Options: publish with the README's disclaimer (risk on the user's account), or ask Mahlkönig
-  first (sync@mahlkoenig.com).
-  The same decision covers the app icon (Mahlkönig's own crown) and the App Store images (a photo
-  from Mahlkönig's Sync Scale brochure), see `docs/images.md`: keep them, or go back to drawn
-  images if Mahlkönig objects.
 - [ ] **Availability on the Homey itself**: on 2026-10-11 both devices got their IP address on the
   Homey (scale via DNS, grinder after removing the discovery conditions). Verified from the Mac:
   the switched-off scale doesn't answer (TCP time-out, no ping) while its DNS name still resolves.
