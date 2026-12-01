@@ -136,6 +136,12 @@ the address yourself; a fixed address in your router helps.
 Your e-mail address and password are stored on your Homey (in the device), are only sent to
 Mahlkönig Sync, and are never logged.
 
+## Questions and feedback
+
+Ask questions and share your flows in the
+[Homey Community topic](https://community.homey.app/t/162956). Report bugs on
+[GitHub](https://github.com/stefanrenne/nl.stefanrenne.mahlkonig-sync/issues).
+
 ## Credits
 
 The cloud API was first worked out by the Home Assistant integration

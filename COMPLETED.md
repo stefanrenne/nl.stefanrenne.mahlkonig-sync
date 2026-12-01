@@ -5,6 +5,9 @@ sounds familiar.
 
 ## Before 1.0.0 (unreleased, 2026-12-01)
 
+- **Community forum topic**: `homeyCommunityTopicId` 162956 in `.homeycompose/app.json`, so the
+  App Store links to https://community.homey.app/t/162956. Test: `test/manifest.test.mts`.
+
 - **Terms of use: decided by the maintainer** (docs/sync-api.md, Q14). Read on 2026-10-07: no
   explicit ban on API access or third-party apps, but §7 allows suspending an account that gives
   "unauthorized third parties" access, and §4 limits use to private, non-commercial use. The

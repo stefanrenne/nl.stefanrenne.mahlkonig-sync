@@ -160,6 +160,11 @@ describe('drivers', () => {
     expect(readJson('.homeycompose/app.json').brandColor).toBe('#000000')
     expect(manifest.brandColor).toBe('#000000')
   })
+
+  it('links the community forum topic, in app.json too', () => {
+    expect(readJson('.homeycompose/app.json').homeyCommunityTopicId).toBe(162956)
+    expect(manifest.homeyCommunityTopicId).toBe(162956)
+  })
 })
 
 describe('widgets', () => {

@@ -15,7 +15,6 @@ Status: `[ ]` open, `[~]` in progress, `[?]` needs a decision or verification.
   the scale now shows a warning instead. Still to see on the Homey: that warning within ~30 s and
   disappearing when it's switched on, and which way found the grinder (the driver logs the mDNS
   announcements it sees; remove that log once known).
-- [ ] Add `homeyCommunityTopicId` to `.homeycompose/app.json` once there's a forum topic.
 
 - [ ] **Espresso widget on a real dashboard, remaining checks**: light mode, tablet width, the count
   setting (1 hides the timeline), refreshing after a grind, the empty and "choose a grinder" states.
