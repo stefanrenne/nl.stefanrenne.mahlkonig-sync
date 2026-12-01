@@ -13,8 +13,9 @@ Status: `[ ]` open, `[~]` in progress, `[?]` needs a decision or verification.
   gives "unauthorized third parties" access, and §4 limits use to private, non-commercial use.
   Options: publish with the README's disclaimer (risk on the user's account), or ask Mahlkönig
   first (sync@mahlkoenig.com).
-  The same decision covers the app icon, which is Mahlkönig's own crown (`docs/images.md`): keep it,
-  or go back to a generic grinder icon if Mahlkönig objects.
+  The same decision covers the app icon (Mahlkönig's own crown) and the App Store images (a photo
+  from Mahlkönig's Sync Scale brochure), see `docs/images.md`: keep them, or go back to drawn
+  images if Mahlkönig objects.
 - [ ] **Availability on the Homey itself**: on 2026-10-11 both devices got their IP address on the
   Homey (scale via DNS, grinder after removing the discovery conditions). Verified from the Mac:
   the switched-off scale doesn't answer (TCP time-out, no ping) while its DNS name still resolves.

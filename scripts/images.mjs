@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-// Generates every icon and image of the app from the shapes below, in the monochrome style of the
-// official Mahlkönig Sync app: the Mahlkönig crown in white on black for the app, black devices on white for the
-// drivers, and black/white widget previews.
+// Generates every icon and image of the app: the Mahlkönig crown as the app icon, a photo of
+// Mahlkönig grinders for the App Store images, black devices on white for the drivers, and
+// black/white widget previews.
 //
 //   npm install --no-save sharp && node scripts/images.mjs
 //
-// Writes assets/icon.svg, assets/images/*.png, drivers/<id>/assets/icon.svg,
+// Writes assets/icon.svg, assets/images/*.jpg, drivers/<id>/assets/icon.svg,
 // drivers/<id>/assets/images/*.png and widgets/espresso/preview-{light,dark}.png.
 // All shapes are filled (no strokes), so the SVG icons also work where Homey recolours them.
 
-import { writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -61,25 +61,19 @@ const svg = (w, h, body, viewBox = `0 0 ${w} ${h}`) =>
 const shape = ({ solid, holes = [] }, fill) =>
   `<path fill-rule="evenodd" d="${[...solid, ...holes].join(' ')}" fill="${fill}"/>`;
 
-const iconSvg = (comment, drawing) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 960">\n  <!-- ${comment} -->\n  ${drawing}\n</svg>\n`;
+const iconSvg = (comment, drawing, viewBox = '0 0 960 960') =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">\n  <!-- ${comment} -->\n  ${drawing}\n</svg>\n`;
 
 const png = async (file, markup, w, h) => {
   await sharp(Buffer.from(markup), { density: 72 }).resize(w, h).png().toFile(join(root, file));
 };
 
-// App images (250×175, 500×350, 1000×700): the crown in white on the black of the Sync app.
-const appImage = (w, h) => {
-  const size = h * 0.62;
-  const body = `
-    <defs><radialGradient id="g" cx="50%" cy="45%" r="70%">
-      <stop offset="0" stop-color="#2a2a2a"/><stop offset="1" stop-color="#000"/>
-    </radialGradient></defs>
-    <rect width="${w}" height="${h}" fill="url(#g)"/>
-    <g transform="translate(${(w - size) / 2} ${(h - size) / 2}) scale(${size / 960})">
-      ${crown.map((d) => `<path fill-rule="evenodd" d="${d}" fill="#fff"/>`).join('')}
-    </g>`;
-  return svg(w, h, body);
+// App images (250×175, 500×350, 1000×700): a photo, not a drawing. scripts/promo-photo.jpg is a
+// 10:7 crop of Mahlkönig's own photo of two Mahlkönig grinders on a dark marble bar (Sync Scale
+// product brochure, page 4). scripts/ is in .homeyignore, so the source is not in the app bundle.
+const appImage = async (file, w, h) => {
+  await mkdir(dirname(join(root, file)), { recursive: true });
+  await sharp(join(root, 'scripts/promo-photo.jpg')).resize(w, h).jpeg({ quality: 85, mozjpeg: true }).toFile(join(root, file));
 };
 
 // Driver images (75, 500, 1000 square): the device in black on white, like a product shot.
@@ -118,14 +112,29 @@ const drivers = {
   'sync-scale': { drawing: scale, comment: 'Mahlkönig Sync Scale: stadium-shaped top plate and the front display with shot time and weight.' },
 };
 
+// Every icon's viewBox hugs its drawing (with a 2% margin of the longest side), so Homey draws it
+// as large as it can inside its own badge or tile instead of adding its padding to the empty space
+// of the 960 box. The outline is measured by rendering the drawing and trimming the empty edges,
+// because paths with arcs can't be measured from their numbers.
+const tightBox = async (drawing) => {
+  const flat = await sharp(Buffer.from(svg(960, 960, drawing.replaceAll('#000', '#fff'), '0 0 960 960')))
+    .flatten({ background: '#000' }).png().toBuffer();
+  const { info } = await sharp(flat).trim({ background: '#000', threshold: 10 }).toBuffer({ resolveWithObject: true });
+  const [x, y, w, h] = [-info.trimOffsetLeft, -info.trimOffsetTop, info.width, info.height];
+  const m = Math.max(w, h) * 0.02;
+  return [x - m, y - m, w + 2 * m, h + 2 * m].map((v) => Math.round(v)).join(' ');
+};
+
+const crownDrawing = crown.map((d) => `<path fill-rule="evenodd" d="${d}" fill="#000"/>`).join('\n  ');
 await writeFile(join(root, 'assets/icon.svg'), iconSvg('The Mahlkönig crown, traced from the Mahlkönig logo.',
-  crown.map((d) => `<path fill-rule="evenodd" d="${d}" fill="#000"/>`).join('\n  ')));
+  crownDrawing, await tightBox(crownDrawing)));
 for (const [w, name] of [[250, 'small'], [500, 'large'], [1000, 'xlarge']]) {
   const h = (w * 7) / 10;
-  await png(`assets/images/${name}.png`, appImage(w, h), w, h);
+  await appImage(`assets/images/${name}.jpg`, w, h);
 }
 for (const [id, { drawing, comment }] of Object.entries(drivers)) {
-  await writeFile(join(root, `drivers/${id}/assets/icon.svg`), iconSvg(comment, shape(drawing, '#000')));
+  const icon = shape(drawing, '#000');
+  await writeFile(join(root, `drivers/${id}/assets/icon.svg`), iconSvg(comment, icon, await tightBox(icon)));
   for (const [n, name] of [[75, 'small'], [500, 'large'], [1000, 'xlarge']]) {
     await png(`drivers/${id}/assets/images/${name}.png`, driverImage(drawing)(n), n, n);
   }

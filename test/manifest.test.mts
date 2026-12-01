@@ -127,21 +127,31 @@ describe('drivers', () => {
     }
   })
 
-  // The PNG header stores width and height as big-endian 32-bit numbers at bytes 16 and 20.
-  const pngSize = (path: string) => {
-    const header = readFileSync(join(root, path))
-    return [header.readUInt32BE(16), header.readUInt32BE(20)]
+  // A PNG stores width and height as big-endian 32-bit numbers at bytes 16 and 20. A JPEG stores
+  // them in its start-of-frame segment (marker 0xC0–0xCF except C4, C8 and CC): height, then width.
+  const imageSize = (path: string) => {
+    const file = readFileSync(join(root, path))
+    if (path.endsWith('.png')) return [file.readUInt32BE(16), file.readUInt32BE(20)]
+    let offset = 2
+    while (offset < file.length) {
+      const marker = file[offset + 1]
+      if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+        return [file.readUInt16BE(offset + 7), file.readUInt16BE(offset + 5)]
+      }
+      offset += 2 + file.readUInt16BE(offset + 2)
+    }
+    throw new Error(`no size found in ${path}`)
   }
 
   it('app and driver images have the sizes Homey requires', () => {
     const app = { small: [250, 175], large: [500, 350], xlarge: [1000, 700] }
     const driver = { small: [75, 75], large: [500, 500], xlarge: [1000, 1000] }
     for (const [size, path] of Object.entries(manifest.images as Record<string, string>)) {
-      expect(pngSize(path), path).toEqual(app[size as keyof typeof app])
+      expect(imageSize(path), path).toEqual(app[size as keyof typeof app])
     }
     for (const { images } of manifest.drivers as { images: Record<string, string> }[]) {
       for (const [size, path] of Object.entries(images)) {
-        expect(pngSize(path), path).toEqual(driver[size as keyof typeof driver])
+        expect(imageSize(path), path).toEqual(driver[size as keyof typeof driver])
       }
     }
   })
