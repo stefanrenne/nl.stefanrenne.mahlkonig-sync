@@ -24,6 +24,7 @@ homey app validate --level verified             # what CI runs, after lint and t
 homey app run                                   # run on a Homey Pro in debug mode
 node scripts/probe.mjs [--bad-login]            # probe the live mobile API + run the app's SyncClient (Node 24+)
 mitmweb --mode wireguard -s scripts/capture.py  # capture the official app's traffic, redacted
+npm install --no-save sharp && node scripts/images.mjs  # regenerate every icon and image (docs/images.md)
 ```
 
 ## Tests are required
@@ -71,6 +72,8 @@ finish an item, move it to `COMPLETED.md` in the same change. The "Known issues"
 - `docs/flow-cards.md`: the flow cards, their tokens and when they fire.
 - `docs/testing.md`: test setup, fakes, fixtures and conventions.
 - `docs/history.md`: how the API was found, and deliberate decisions not to revisit.
+- `docs/images.md`: the app icon, device icons, store images and widget previews, and how
+  `scripts/images.mjs` generates them.
 
 **Every change must update `docs/`.** In the same change as the code, update the affected
 `docs/*.md`. If the change introduces an area that no existing file covers, create a new

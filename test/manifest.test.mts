@@ -126,6 +126,30 @@ describe('drivers', () => {
       expect(existsSync(join(root, path)), path).toBe(true)
     }
   })
+
+  // The PNG header stores width and height as big-endian 32-bit numbers at bytes 16 and 20.
+  const pngSize = (path: string) => {
+    const header = readFileSync(join(root, path))
+    return [header.readUInt32BE(16), header.readUInt32BE(20)]
+  }
+
+  it('app and driver images have the sizes Homey requires', () => {
+    const app = { small: [250, 175], large: [500, 350], xlarge: [1000, 700] }
+    const driver = { small: [75, 75], large: [500, 500], xlarge: [1000, 1000] }
+    for (const [size, path] of Object.entries(manifest.images as Record<string, string>)) {
+      expect(pngSize(path), path).toEqual(app[size as keyof typeof app])
+    }
+    for (const { images } of manifest.drivers as { images: Record<string, string> }[]) {
+      for (const [size, path] of Object.entries(images)) {
+        expect(pngSize(path), path).toEqual(driver[size as keyof typeof driver])
+      }
+    }
+  })
+
+  it('uses the black of the official Sync app as brand colour, in app.json too', () => {
+    expect(readJson('.homeycompose/app.json').brandColor).toBe('#000000')
+    expect(manifest.brandColor).toBe('#000000')
+  })
 })
 
 describe('widgets', () => {
