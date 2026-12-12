@@ -526,3 +526,11 @@ references stay valid.
   only reads the user's own data with the user's own account and changes nothing; whether a Homey
   app counts as an "unauthorized third party" under §7 is open. Not legal advice: publishing is
   the maintainer's decision, taken on 2026-12-01 (COMPLETED.md).
+- **Q15 Shot weight target.** Open. Neither a grind event nor a brew event carries a target for the
+  shot weight, and `shotQuality` has no verdict for it (the official app shows no shot weight
+  deviation either). Cloud recipes (`cloud-recipe/query`) have `brewWeight` (mg), and every grind
+  carries `payload.recipeUuid`. Unverified: that `recipeUuid` points at a cloud recipe, through
+  which recipe field, and whether the recipe's targets match the grind's own copies
+  (`weightRecipe`, `dddRecipe`, `brewTimeRecipe`) or can have changed since. `scripts/probe.mjs`
+  reports this as `steps.recipeLink`: per grind with a `recipeUuid`, the matched recipe (found by
+  comparing every string field of every recipe), its targets, and the linked shot's yield.

@@ -21,6 +21,11 @@ Status: `[ ]` open, `[~]` in progress, `[?]` needs a decision or verification.
 
 ## Verify on real data
 
+- [?] **Shot weight deviation in the widget** (`docs/sync-api.md`, Q15): run
+  `npx -y node@24 scripts/probe.mjs` and check `steps.recipeLink` in the report. If the grinds'
+  `recipeUuid` match a cloud recipe, fetch the recipes with the status refresh (every 10 minutes)
+  and show the shot weight − the recipe's `brewWeight` next to the shot weight, coloured by the
+  ±5/±10 % bands. Caveat: the recipe's current target, not the one at the time of the shot.
 - [?] **Units**: °C for `measure_temperature` (`motorTemperature`, 34). (`grind_setting` is the
   disc distance in µm, confirmed by the official app.)
 - [?] **Disc usage / disc health** (`discUsageTime`, `discHealth` in the status block): hidden

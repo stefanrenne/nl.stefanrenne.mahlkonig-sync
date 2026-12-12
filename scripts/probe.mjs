@@ -125,6 +125,64 @@ function itemsOf(json) {
   return null;
 }
 
+// Q15: does a grind's payload.recipeUuid point at one of the account's cloud recipes, through which
+// field, and what does that recipe say about the shot weight (brewWeight)? The recipe's id field
+// is unknown, so every string value of every recipe (nested too) is compared with the grinds'
+// recipeUuids. Per matched grind it reports the recipe's targets next to the grind's own copies
+// (weightRecipe, dddRecipe, brewTimeRecipe), to see whether they agree or the recipe was changed
+// since, and per shot linked to such a grind its yield against brewWeight.
+function recipeLink(recipes, grinds, shots) {
+  const stringsOf = (value, path = '') => {
+    if (typeof value === 'string') return [[path, value]];
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      return Object.entries(value).flatMap(([k, v]) => stringsOf(v, path ? `${path}.${k}` : k));
+    }
+    return [];
+  };
+  const byValue = new Map();
+  for (const recipe of recipes) {
+    for (const [path, value] of stringsOf(recipe)) byValue.set(value, { recipe, path });
+  }
+  const pick = (recipe) => ({
+    mode: recipe.mode ?? null,
+    grindWeight: recipe.grindWeight ?? null,
+    coarseness: recipe.coarseness ?? null,
+    brewWeight: recipe.brewWeight ?? null,
+    brewTime: recipe.brewTime ?? null,
+    brewRatio: recipe.brewRatio ?? null,
+    status: recipe.status ?? null,
+    changeDate: recipe.change?.date ?? null,
+  });
+  const shotByGrind = new Map(shots.filter((s) => s.payload?.grindEventUuid).map((s) => [s.payload.grindEventUuid, s]));
+  const withUuid = grinds.filter((g) => g.payload?.recipeUuid);
+  const matchedBy = {};
+  const rows = withUuid.map((g) => {
+    const p = g.payload;
+    const hit = byValue.get(p.recipeUuid);
+    if (hit) matchedBy[hit.path] = (matchedBy[hit.path] ?? 0) + 1;
+    const shot = shotByGrind.get(g.eventUuid);
+    return {
+      at: g.deviceDate,
+      recipeUuid: alias(p.recipeUuid, 'recipe'),
+      recipeIndex: p.recipeIndex ?? null,
+      grind: { weightRecipe: p.weightRecipe ?? null, dddRecipe: p.dddRecipe ?? null, brewTimeRecipe: p.brewTimeRecipe ?? null },
+      recipe: hit ? { matchedBy: hit.path, ...pick(hit.recipe) } : null,
+      shot: shot ? { mass: shot.payload?.mass ?? null, duration: shot.payload?.duration ?? null } : null,
+    };
+  });
+  return {
+    recipes: recipes.length,
+    recipeKeys: distinct(recipes.flatMap((r) => Object.keys(r))).sort(),
+    grinds: grinds.length,
+    grindsWithRecipeUuid: withUuid.length,
+    distinctRecipeUuids: distinct(withUuid.map((g) => g.payload.recipeUuid)).length,
+    grindsMatched: rows.filter((r) => r.recipe).length,
+    matchedBy,
+    shotsOnMatchedGrinds: rows.filter((r) => r.recipe && r.shot).length,
+    rows,
+  };
+}
+
 // The mobile app's query shape for grind-event/find and device-event/brew-event/find.
 function eventQuery(deviceId, days) {
   return {
@@ -243,13 +301,17 @@ async function main() {
   const scaleIds = distinct(devices.SCALE.map((d) => d.deviceId)).filter((id) => id !== '<missing>');
 
   // Per grinder: the status block and 7 days of grinds (Q6 value sets, unweighed grinds, purges).
+  // allGrinds / allShots feed the recipe link check below (Q15).
   report.steps.grinders = [];
+  const allGrinds = [];
+  const allShots = [];
   for (const grinderId of grinderIds) {
     const status = await request(`/mobile-service/device/?key=${encodeURIComponent(grinderId)}`, undefined, token, 'GET');
     const grinds = await request('/mobile-service/grind-event/find', eventQuery(grinderId, 7), token);
     const events = itemsOf(grinds.json) ?? [];
     const payloads = events.map((e) => e.payload ?? {});
     const weights = payloads.map((p) => p.weightActual);
+    allGrinds.push(...events);
     report.steps.grinders.push({
       grinder: alias(grinderId),
       status: { http: status.status, record: redact(status.json?.status ?? null) },
@@ -276,6 +338,7 @@ async function main() {
   for (const scaleId of scaleIds) {
     const brews = await request('/mobile-service/device-event/brew-event/find', eventQuery(scaleId, 7), token);
     const events = itemsOf(brews.json) ?? [];
+    allShots.push(...events);
     report.steps.scales.push({
       scale: alias(scaleId),
       http: brews.status,
@@ -290,6 +353,9 @@ async function main() {
   // Recipes and the on-target bands (for the brew time deviation and the colour rule).
   const recipes = await request('/mobile-service/cloud-recipe/query', { pager: null, status: ['PUBLISHED'], orderBy: 'change.date', orderDir: 'DESC' }, token);
   report.steps.recipes = { status: recipes.status, paths: pathSummary((itemsOf(recipes.json) ?? []).map((r) => redact(r))) };
+  report.steps.recipeLink = recipeLink(itemsOf(recipes.json) ?? [], allGrinds, allShots);
+  log(`recipes: ${report.steps.recipeLink.recipes} recipes, ${report.steps.recipeLink.grindsWithRecipeUuid} grinds with a recipeUuid, `
+    + `${report.steps.recipeLink.grindsMatched} matched to a recipe via ${JSON.stringify(report.steps.recipeLink.matchedBy)}`);
   const thresholds = await request('/mobile-service/recipe-threshold/?key', undefined, token, 'GET');
   report.steps.recipeThreshold = { status: thresholds.status, body: thresholds.json ?? thresholds.text };
   const lastEvents = await request('/mobile-service/stats/event/last-events', { limitToCurrentDevice: true }, token);
