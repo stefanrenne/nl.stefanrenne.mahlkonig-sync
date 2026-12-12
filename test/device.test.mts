@@ -499,14 +499,14 @@ describe('Espresso widget', () => {
     expect(device.widgetTimeline(5)).toEqual([
       {
         at: expect.any(String),
-        grind: { weightG: 1.5, targetG: 20, deviationG: -18.5, quality: 'bad', discDistance: 139 },
+        grind: { weightG: 1.5, targetG: 20, deviationG: -18.5, quality: 'bad', discDistance: 139, discChange: null },
         brew: null,
         ratio: null,
       },
       {
         at: expect.any(String),
         // 2 g under a 20 g target is 10 %: the outer band.
-        grind: { weightG: 18, targetG: 20, deviationG: -2, quality: 'ok', discDistance: 139 },
+        grind: { weightG: 18, targetG: 20, deviationG: -2, quality: 'ok', discDistance: 139, discChange: null },
         brew: { weightG: 36, timeS: 27.5, targetS: 25, deviationS: -2.5, quality: 'ok' },
         ratio: 2,
       },

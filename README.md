@@ -89,7 +89,9 @@ timeline.
 
 - A grind with its shot (as the Mahlkönig Sync cloud links them) shows both cards joined together:
   grind weight and brew time with how far they were off the recipe's targets (green, orange or
-  red, like the official app), disc distance, brew weight and the brew ratio.
+  red, like the official app), disc distance, brew weight and the brew ratio. Once you've ground
+  again, the disc distance also shows how you changed it after that shot, for example *−4 µm*
+  when you went finer.
 - A grind without a shot (purges included) shows grind weight and disc distance.
 - A shot without a grind shows brew weight and brew time.
 

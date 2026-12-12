@@ -32,16 +32,22 @@ stored during its polls.
 - Every grind becomes an entry (with its shot if matched); every unmatched shot becomes an entry
   of its own. Entries are sorted newest first and cut to `count`; a matched entry has the grind's
   time.
-- Per grind: `deviationG` = weight − recipe target (null without a target or weight). Per joined
+- Per grind: `deviationG` = weight − recipe target (null without a target or weight, and when it
+  rounds to exactly 0: "0.0 g" adds nothing, so the widget shows no deviation). Per joined
   shot: `deviationS` = the grind's `brewTimeRecipe` − brew time (the official app's sign: −3.0 s for
-  28.0 s against 25 s), and `ratio` = brew weight ÷ grind weight, one decimal (null when unknown).
+  28.0 s against 25 s; null when it rounds to 0, like `deviationG`), and `ratio` = brew weight ÷ grind weight, one decimal (null when unknown).
+- Per grind with a shot: `discChange` = the next grind's disc distance − this grind's, in µm: how
+  the disc was adjusted after this shot. The next grind is the next one in time, purges included
+  (a purge often follows an adjustment). Null without a shot, before there is a later grind, when
+  either distance is unknown, or when the distance didn't change. There is no adjustment field in
+  the cloud, so this is the only way to see it.
 - `quality` (`good` / `ok` / `bad`) colours each deviation green / orange / red: the cloud's
   `shotQuality` (`PERFECT` / `OK` / other) when the shot has one, else the ±5 / ±10 % bands of
   `recipe-threshold` (`qualityOf`).
 
 | Entry | Shows |
 |---|---|
-| Grind + shot | An "E64 WS" card (grind weight with its deviation, disc distance in µm) and a "Sync Scale" card (brew weight, brew time with its deviation) joined by a link badge, then "Brew ratio 1:x" ("1: -" when unknown) |
+| Grind + shot | An "E64 WS" card (grind weight with its deviation, disc distance in µm, followed by the change made after this shot such as "−4 µm" in a muted colour) and a "Sync Scale" card (brew weight, brew time with its deviation) joined by a link badge, then "Brew ratio 1:x" ("1: -" when unknown) |
 | Grind only (purges too) | The "E64 WS" card |
 | Shot only | The "Sync Scale" card |
 

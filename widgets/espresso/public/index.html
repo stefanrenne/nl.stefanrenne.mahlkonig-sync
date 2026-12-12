@@ -86,6 +86,10 @@
       .deviation.bad {
         color: var(--bad);
       }
+      /* A change, not a deviation from the recipe: no verdict colour. */
+      .deviation.change {
+        opacity: 0.6;
+      }
 
       /* A grind and its shot: two cards joined by a link badge, like the official app. */
       .linked {
@@ -202,10 +206,16 @@
           return node;
         }
 
+        // How the disc distance was changed after this shot ("+4 µm"), from lib/summary.mts.
+        function changeOf(value, unit) {
+          if (value === null || value === undefined) return null;
+          return { text: `${value > 0 ? '+' : ''}${number(value, 0)} ${unit}`, className: 'change' };
+        }
+
         function grindCard(grind) {
           return card(Homey.__('widget.grinder'), [
             field(Homey.__('widget.grindWeight'), amount(grind.weightG, 1, 'g'), deviationOf(grind.deviationG, 'g', grind.quality)),
-            field(Homey.__('widget.discDistance'), amount(grind.discDistance, 0, 'µm')),
+            field(Homey.__('widget.discDistance'), amount(grind.discDistance, 0, 'µm'), changeOf(grind.discChange, 'µm')),
           ]);
         }
 

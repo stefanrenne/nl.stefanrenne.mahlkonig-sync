@@ -12,17 +12,23 @@ export interface TimelineEntry {
   grind: {
     weightG: number | null;
     targetG: number | null;
-    /** weight − target, like the official app's "-20.0 g". */
+    /** weight − target, like the official app's "-20.0 g"; null when it rounds to 0. */
     deviationG: number | null;
     quality: Quality | null;
     discDistance: number | null;
+    /**
+     * How the disc distance was changed after this grind's shot: the next grind's disc distance
+     * (purges included, since a purge often follows an adjustment) − this one, in µm. Null without
+     * a shot, without a later grind, when either distance is unknown, or when it didn't change.
+     */
+    discChange: number | null;
   } | null;
   brew: {
     weightG: number | null;
     timeS: number | null;
     /** The linked grind's recipe brew time. */
     targetS: number | null;
-    /** target − time: the official app shows "−3.0 sec" for 28.0 s against 25 s. */
+    /** target − time: the official app shows "−3.0 sec" for 28.0 s against 25 s; null when it rounds to 0. */
     deviationS: number | null;
     quality: Quality | null;
   } | null;
@@ -31,6 +37,9 @@ export interface TimelineEntry {
 }
 
 const round1 = (value: number) => Math.round(value * 10) / 10;
+
+/** A deviation that rounds to exactly 0 isn't shown ("0.0 g" adds nothing), so it becomes null. */
+const shown = (deviation: number | null) => (deviation === 0 ? null : deviation);
 
 /** The cloud's verdict ("PERFECT", "OK", anything else) as a colour. */
 function fromCloud(verdict: string | null | undefined): Quality | null {
@@ -49,14 +58,24 @@ export function qualityOf(deviation: number | null, target: number | null): Qual
   return percent <= 5 ? 'good' : percent <= 10 ? 'ok' : 'bad';
 }
 
-function grindPart(grind: Grind, brew: Brew | undefined): TimelineEntry['grind'] {
+/** The next grind's disc distance − this one's, or null (see `discChange`). */
+function discChangeAfter(grind: Grind, next: Grind | undefined): number | null {
+  if (next === undefined || grind.grindSetting === null || next.grindSetting === null) {
+    return null;
+  }
+  const change = next.grindSetting - grind.grindSetting;
+  return change === 0 ? null : change;
+}
+
+function grindPart(grind: Grind, brew: Brew | undefined, next: Grind | undefined): TimelineEntry['grind'] {
   const deviation = grind.doseG !== null && grind.doseTargetG !== null ? round1(grind.doseG - grind.doseTargetG) : null;
   return {
     weightG: grind.doseG,
     targetG: grind.doseTargetG,
-    deviationG: deviation,
+    deviationG: shown(deviation),
     quality: fromCloud(brew?.quality?.grindWeight) ?? qualityOf(deviation, grind.doseTargetG),
     discDistance: grind.grindSetting,
+    discChange: brew === undefined ? null : discChangeAfter(grind, next),
   };
 }
 
@@ -67,7 +86,7 @@ function brewPart(brew: Brew, grind: Grind | null): TimelineEntry['brew'] {
     weightG: brew.yieldG,
     timeS: brew.shotTimeS,
     targetS: target,
-    deviationS: deviation,
+    deviationS: shown(deviation),
     quality: deviation === null ? null : fromCloud(brew.quality?.brewTime) ?? qualityOf(deviation, target),
   };
 }
@@ -81,7 +100,7 @@ export function buildTimeline(grinds: Grind[], brews: Brew[], limit: number): Ti
   const unique = <T extends { uuid: string; at: string }>(events: T[]) =>
     [...new Map(events.map((event) => [event.uuid, event])).values()];
 
-  const allGrinds = unique(grinds);
+  const allGrinds = unique(grinds).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
   const brewByGrind = new Map<string, Brew>();
   const loose: Brew[] = [];
   for (const brew of unique(brews)) {
@@ -94,11 +113,11 @@ export function buildTimeline(grinds: Grind[], brews: Brew[], limit: number): Ti
   }
 
   const entries: TimelineEntry[] = [
-    ...allGrinds.map((grind) => {
+    ...allGrinds.map((grind, index) => {
       const brew = brewByGrind.get(grind.uuid);
       return {
         at: grind.at,
-        grind: grindPart(grind, brew),
+        grind: grindPart(grind, brew, allGrinds[index + 1]),
         brew: brew === undefined ? null : brewPart(brew, grind),
         ratio: brew !== undefined && brew.yieldG !== null && grind.doseG !== null && grind.doseG > 0
           ? round1(brew.yieldG / grind.doseG)
