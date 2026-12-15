@@ -168,9 +168,10 @@ describe('drivers', () => {
     })
   })
 
-  it('lists no contributors: the author is the only developer and translator (first review)', () => {
-    expect(readJson('.homeycompose/app.json').contributors).toBeUndefined()
-    expect(manifest.contributors).toBeUndefined()
+  it('lists the translators but not the author as developer (first review)', () => {
+    const translators = [{ name: '🇬🇧 Stefan Renne' }, { name: '🇳🇱 Stefan Renne' }]
+    expect(readJson('.homeycompose/app.json').contributors).toEqual({ translators })
+    expect(manifest.contributors).toEqual({ translators })
   })
 
   it('names the supported devices and the cloud delay in the App Store readme (first review)', () => {
