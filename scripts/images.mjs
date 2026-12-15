@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Generates every icon and image of the app: the Mahlkönig crown as the app icon, a photo of
-// Mahlkönig grinders for the App Store images, black devices on white for the drivers, and
-// black/white widget previews.
+// Mahlkönig grinders for the App Store images, drawn device icons, photos of the devices on white
+// for the driver images, and black/white widget previews.
 //
 //   npm install --no-save sharp && node scripts/images.mjs
 //
@@ -76,10 +76,17 @@ const appImage = async (file, w, h) => {
   await sharp(join(root, 'scripts/promo-photo.jpg')).resize(w, h).jpeg({ quality: 85, mozjpeg: true }).toFile(join(root, file));
 };
 
-// Driver images (75, 500, 1000 square): the device in black on white, like a product shot.
-const driverImage = (drawing) => (n) =>
-  svg(n, n, `<rect width="960" height="960" fill="#fff"/>
-    <g transform="translate(96 96) scale(0.8)">${shape(drawing, '#000')}</g>`, '0 0 960 960');
+// Driver images (75, 500, 1000 square): a photo of the device on white, as the App Store
+// guidelines require (1.4: no icons). The sources are Mahlkönig's own product photos with a
+// transparent background, trimmed to the device: scripts/e64ws-photo.png (the black E64 WS,
+// from mahlkoenig.com) and scripts/sync-scale-photo.png (from the Sync Scale brochure, page 3).
+// The device fills 84 % of the longer side, centred.
+const driverImage = async (photo, file, n) => {
+  const fit = Math.round(n * 0.84);
+  const device = await sharp(join(root, 'scripts', photo)).resize(fit, fit, { fit: 'inside' }).toBuffer();
+  await sharp({ create: { width: n, height: n, channels: 3, background: '#fff' } })
+    .composite([{ input: device, gravity: 'center' }]).png().toFile(join(root, file));
+};
 
 // Widget previews (1024 square): the timeline in the widget's layout, monochrome.
 const preview = (dark) => {
@@ -108,8 +115,8 @@ const preview = (dark) => {
 };
 
 const drivers = {
-  e64ws: { drawing: grinder, comment: 'Black Mahlkönig E64 WS, front view: lid, bean hopper, collar, body with display and knob, spout, portafilter fork, foot.' },
-  'sync-scale': { drawing: scale, comment: 'Mahlkönig Sync Scale: stadium-shaped top plate and the front display with shot time and weight.' },
+  e64ws: { drawing: grinder, photo: 'e64ws-photo.png', comment: 'Black Mahlkönig E64 WS, front view: lid, bean hopper, collar, body with display and knob, spout, portafilter fork, foot.' },
+  'sync-scale': { drawing: scale, photo: 'sync-scale-photo.png', comment: 'Mahlkönig Sync Scale: stadium-shaped top plate and the front display with shot time and weight.' },
 };
 
 // Every icon's viewBox hugs its drawing (with a 2% margin of the longest side), so Homey draws it
@@ -132,11 +139,11 @@ for (const [w, name] of [[250, 'small'], [500, 'large'], [1000, 'xlarge']]) {
   const h = (w * 7) / 10;
   await appImage(`assets/images/${name}.jpg`, w, h);
 }
-for (const [id, { drawing, comment }] of Object.entries(drivers)) {
+for (const [id, { drawing, photo, comment }] of Object.entries(drivers)) {
   const icon = shape(drawing, '#000');
   await writeFile(join(root, `drivers/${id}/assets/icon.svg`), iconSvg(comment, icon, await tightBox(icon)));
   for (const [n, name] of [[75, 'small'], [500, 'large'], [1000, 'xlarge']]) {
-    await png(`drivers/${id}/assets/images/${name}.png`, driverImage(drawing)(n), n, n);
+    await driverImage(photo, `drivers/${id}/assets/images/${name}.png`, n);
   }
 }
 await png('widgets/espresso/preview-dark.png', preview(true), 1024, 1024);

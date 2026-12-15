@@ -1,6 +1,6 @@
 {
   "id": "nl.stefanrenne.mahlkonig-sync",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "compatibility": ">=12.6.1",
   "sdk": 3,
   "platforms": [
@@ -11,8 +11,8 @@
     "nl": "Mahlkönig Sync"
   },
   "description": {
-    "en": "Your grinder's every grind and shot, ready for your flows.",
-    "nl": "Elke maalbeurt en shot van je molen, klaar voor je flows."
+    "en": "Every grind and every shot, tracked for you.",
+    "nl": "Elke maalbeurt en elke shot, voor je bijgehouden."
   },
   "category": [
     "appliances"
@@ -33,22 +33,6 @@
   },
   "source": "https://github.com/stefanrenne/nl.stefanrenne.mahlkonig-sync",
   "support": "https://github.com/stefanrenne/nl.stefanrenne.mahlkonig-sync/issues",
-  "contributors": {
-    "developers": [
-      {
-        "name": "Stefan Renne",
-        "email": "srenne1@gmail.com"
-      }
-    ],
-    "translators": [
-      {
-        "name": "🇬🇧 Stefan Renne"
-      },
-      {
-        "name": "🇳🇱 Stefan Renne"
-      }
-    ]
-  },
   "contributing": {
     "donate": {
       "paypal": {

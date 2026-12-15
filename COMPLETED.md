@@ -3,6 +3,16 @@
 Finished work with its context, newest first. Check here before re-investigating something that
 sounds familiar.
 
+## 1.0.1 (resubmission after Athom's first review, 2026-12-15)
+
+- **Athom rejected 1.0.0 in certification.** Fixed in 1.0.1: (1) the driver images were drawings;
+  guideline 1.4 wants a photo of each device on white, now Mahlkönig's own product photos
+  (docs/images.md). (2) The App Store readme (README.txt / README.nl.txt) now says in plain
+  sentences which devices the app works with and that a grind arrives with a delay of up to a few
+  minutes (guideline 1.3; it was only in the forum topic). (3) The description is Athom's
+  suggestion, "Every grind and every shot, tracked for you." (4) No `contributors`: it listed
+  only the author (a suggestion, not a requirement). Tests: `test/manifest.test.mts`.
+
 ## Before 1.0.0 (unreleased, 2026-12-01)
 
 - **Community forum topic**: `homeyCommunityTopicId` 162956 in `.homeycompose/app.json`, so the

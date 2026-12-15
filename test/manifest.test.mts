@@ -161,6 +161,27 @@ describe('drivers', () => {
     expect(manifest.brandColor).toBe('#000000')
   })
 
+  it('uses the description Athom suggested in the first review, in both languages', () => {
+    expect(manifest.description).toEqual({
+      en: 'Every grind and every shot, tracked for you.',
+      nl: 'Elke maalbeurt en elke shot, voor je bijgehouden.',
+    })
+  })
+
+  it('lists no contributors: the author is the only developer and translator (first review)', () => {
+    expect(readJson('.homeycompose/app.json').contributors).toBeUndefined()
+    expect(manifest.contributors).toBeUndefined()
+  })
+
+  it('names the supported devices and the cloud delay in the App Store readme (first review)', () => {
+    const en = readFileSync(join(root, 'README.txt'), 'utf8')
+    const nl = readFileSync(join(root, 'README.nl.txt'), 'utf8')
+    expect(en).toContain('E64 WS grinder and the Mahlkönig Sync Scale')
+    expect(en).toContain('delay of up to a few minutes')
+    expect(nl).toContain('E64 WS-molen en de Mahlkönig Sync Scale')
+    expect(nl).toContain('vertraging van hooguit een paar minuten')
+  })
+
   it('links the community forum topic, in app.json too', () => {
     expect(readJson('.homeycompose/app.json').homeyCommunityTopicId).toBe(162956)
     expect(manifest.homeyCommunityTopicId).toBe(162956)
